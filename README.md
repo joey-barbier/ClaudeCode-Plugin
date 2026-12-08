@@ -179,6 +179,8 @@ claude plugin install horka-project-index
 
 **Right model, right effort, right moment, at every level.** Each sub-task goes to the cheapest tier that can do it (top tier judges, expert researches or codes, generalist validates and merges, cheapest does lookups), and every agent passes the rule to its own sub-agents. Two modes: **research**, which ends in a sourced action plan (one doc-style page, every figure with URL and date), and **code**, a migration or rewrite run by many agents (blind testers before implementers, integration branch green on a gate, separate validation threads).
 
+**How the model and effort are chosen:** six yes/no questions give each task a route, a model, an effort and a check. The expert tier produces at medium effort, the check holds the quality (a gate, a peer, a reviewer one tier above, or you), and only a failed execution is relaunched one effort notch up. Each run appends routing traces; every few weeks, "calibre le routage" reports the first-pass and relaunch rates per route and proposes one change of default.
+
 Every run is a **task graph on a live board** with a token debrief per task and per model. **[See the animated example board](https://raw.githack.com/joey-barbier/ClaudeCode-Plugin/main/plugins/horka-research-plan/examples/task-graph-demo.html)**. Verification follows the Claude Code team's practice: the product is run end to end before a push, migrations are diffed old vs new, verdicts are pinned to a commit, and after three red rounds the user decides.
 
 ```bash
@@ -187,7 +189,7 @@ claude plugin install horka-research-plan
 
 | Component | Trigger | Does |
 |---|---|---|
-| `/horka-research-plan:horka-research-plan` | "full check and a plan", "sourced plan", "plan sourcé", "migre X vers Y avec plein d'agents", "lance plein d'agents", "quel modèle pour quelle tâche" | Sizes the run (short or full lane), writes the task graph, launches by the graph with model routing, validates through third parties, delivers the page or the green branch, then a retrospective rewrites a lessons file read by the next run |
+| `/horka-research-plan:horka-research-plan` | "full check and a plan", "sourced plan", "plan sourcé", "migre X vers Y avec plein d'agents", "lance plein d'agents", "quel modèle pour quelle tâche", "calibre le routage" | Sizes the run (short or full lane), writes the task graph, launches by the graph with model routing, validates through third parties, delivers the page or the green branch, then a retrospective rewrites a lessons file read by the next run |
 
 **Three rules:** no number or behaviour from memory · no agent grades its own work · nothing created or scheduled without the user's go. Details: [plugin README](plugins/horka-research-plan/README.md).
 

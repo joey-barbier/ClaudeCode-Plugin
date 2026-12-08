@@ -1,13 +1,54 @@
 # horka-research-plan
 
-**Right model, right effort, right moment, at every level.** By default every subagent inherits the session's model, so a ten-agent run on the top model pays top price for work that is mostly opening pages and counting. This skill routes each sub-task to the cheapest tier that can do it, and every agent passes the same rule to its own sub-agents:
+**Right model, right effort, right moment, at every level.** By default every subagent inherits the session's model, so a ten-agent run on the top model pays top price for work that is mostly opening pages and counting. This skill gives each sub-task a route from six yes/no questions (is only the conclusion kept, is it mechanical, do tests judge it, is the brief closed, would an error cost a wrong decision, is it long), and every agent passes the same rule to its own sub-agents:
 
-| Tier | Does | Example |
+| Tier | Does | Starts at |
 |---|---|---|
-| Top | Orchestrates and judges: critic, personas, synthesis | Fable / Opus, high effort |
-| Expert | Researches, writes specs, tests and code | Opus, high |
-| Generalist | Validates, merges, reruns a gate, counts | Sonnet, medium |
+| Top | Reviews what has no mechanical check; takes over what the expert tier failed at xhigh. Never the first choice to produce | Fable, medium (high for the last gate) |
+| Expert | Produces: research, specs, tests, code, mock-ups | Opus, medium |
+| Generalist | Checked mechanical work: validates URLs, merges, reruns a gate, counts | Sonnet, medium |
 | Cheapest | Wide lookups whose conclusion is all you keep | Haiku (`Explore`), low |
+
+**Medium first, and the check holds the quality.** No production task runs without a check (a gate, a peer, a reviewer one tier above, or you). A result that misses what the brief said is relaunched one effort notch up; a result that missed because the brief was incomplete is relaunched at the same level with the brief fixed. The defaults come from Anthropic's published cost-per-task figures (sources and dates in `references/model-routing.md`).
+
+## How a model and an effort are chosen
+
+Before the run starts, every task of the graph answers six questions with yes or no:
+
+| | Question |
+|---|---|
+| C | Is only the conclusion kept? |
+| M | Is it mechanical, with a check that judges the whole result? |
+| T | Do tests or a gate the producer did not write judge the deliverable? |
+| B | Is the brief closed (deliverable, format, acceptance criteria written)? |
+| E | Would an undetected error cost a wrong decision, not just a rerun? |
+| L | Will it run over 30 minutes or past one context? |
+
+The first route that matches gives the model, the effort and who checks:
+
+| Route | When | Model · effort | Checked by |
+|---|---|---|---|
+| R1 lookup | C | Haiku · low | the parent, when exactness matters |
+| R2 mechanical | M | Sonnet · medium | the check itself |
+| R3 judged by tests | T | Opus · medium | the tests or the gate |
+| R4 closed brief | B, no T | Opus · medium | you if it is judged by eye, else a peer agent |
+| R5 open judgement | neither | Opus · medium | a peer agent |
+| R6 reviewer | the task checks another task | the producer's tier, or one tier above when an error would cost a wrong decision | — |
+
+One effort notch is added for E (when the check is not mechanical) and one for L, up to xhigh. `max` is never a default.
+
+**Example.** "HTML mock-up of the site on the art direction, three themes, named proposals": the brief is closed, no test can judge it, you judge it by eye. That is R4: Opus at medium, checked by you. Not Opus at high, and not Fable.
+
+**When the result is not good enough**, the remarks are sorted before anything is relaunched:
+
+| What came back | What happens |
+|---|---|
+| One or two pointed remarks | Fixed in the same agent |
+| The brief lacked a fact, or you changed your mind | Brief fixed, fresh agent, same model and effort |
+| Three execution remarks or more, or one that undoes the structure | Fresh agent, one effort notch up |
+| Still failing at xhigh | One tier up |
+
+Raising the effort fixes an execution, never a brief. Starting at medium and relaunching at high stays cheaper than starting at high while fewer than about a quarter of the tasks are relaunched; the traces below tell you when that stops being true.
 
 An agent never launches a tier above its own. Delegation is a direct `claude -p` call (`scripts/ask.sh`) when the agent has a shell, or one `ASK PARENT` line otherwise.
 
@@ -27,7 +68,8 @@ An agent never launches a tier above its own. Delegation is a direct `claude -p`
 | Component | Role |
 |---|---|
 | `/horka-research-plan:horka-research-plan` | Triggers on "full check and a plan", "plan sourcé", "migre X vers Y avec plein d'agents", "lance plein d'agents", "quel modèle pour quelle tâche". Orchestrates the run. |
-| `references/model-routing.md` | The four tiers, the three questions that pick one, the pass-down line for every brief, when delegating loses |
+| `references/model-routing.md` | The four tiers, the decision graph (routes R1 to R6), the check every task needs, when to relaunch higher, the figures behind the defaults, the pass-down line, when delegating loses |
+| `references/calibration.md` + `scripts/trace.py` | Routing traces of every run and the review that turns them into one change of default |
 | `references/task-graph.md` + `scripts/board/` | The task graph every run follows (`graph.json`, `set.py`) and the board (`build.py` → `board.html`) |
 | `references/code-variant.md` | Code mode: waves S/T/I/R/V/M, gates, differential harness, deliverable |
 | `references/briefs.md` | Brief templates per role, with the short report format |
@@ -74,6 +116,21 @@ Code mode replaces them with S (probes, decision records) → T (blind testers, 
 ## Self-improvement loop
 
 The orchestrator writes the facts (scorecard from the board), a separate agent writes the judgement (at most five lessons, a verdict on the previous experiment, one experiment for the next run), and the orchestrator rewrites `research-plan-lessons.md`. Lessons are rules with a trigger, a check and an origin: a rule enters after two occurrences, applies only when its trigger matches, and is dropped when it stops firing. Reviewers are measured on what they found, missed and flagged wrongly.
+
+## Calibration from your own runs
+
+The defaults above come from benchmarks, not from your work. So the skill measures itself.
+
+Every run appends one line per task to `~/.claude/research-plan-traces.jsonl`: the route, the model and effort planned, the check, remarks fixed in place, relaunches and their cause (brief or execution), tokens. Every few weeks, ask "calibre le routage" (or run `scripts/trace.py report <traces> --weeks 4`): per route you get the first-pass rate, the relaunch rates and the tokens per accepted task, with a flag. 25 % or more relaunched for execution: the route starts too low. Never relaunched over three runs: try one notch lower on one or two tasks. One change per review, written in the calibration log of `references/model-routing.md`.
+
+| Flag in the report | Meaning | What you change |
+|---|---|---|
+| UNDER-CALIBRATED | 25 % or more of a route's tasks were relaunched for execution | That route starts one effort notch higher |
+| BRIEF | 25 % or more were relaunched because the brief was incomplete | The brief template of that role, not the routing |
+| DOWN-SWEEP | No execution relaunch over three runs or more | Nothing yet: the next run replays one or two tasks one notch lower |
+| not enough tasks | Under 8 accepted tasks on the route | Nothing; widen the window |
+
+The skill never rewrites its own defaults: it shows the table and proposes one change, you apply it in this repository.
 
 ## Requirements
 

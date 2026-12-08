@@ -1,6 +1,8 @@
 # Retrospective and lessons file
 
-The skill ends with a step back. Its product is one file, the **lessons file**, that the next run reads in Phase 0 before anything else. This is the whole continuous-improvement loop: one run writes, the next one reads and tries one change, the one after measures whether it helped.
+The skill ends with a step back. Its product is one file, the **lessons file**, that the next run reads in Phase 0 before anything else: one run writes, the next one reads and tries one change, the one after measures whether it helped.
+
+A second, slower loop sits beside it: the **routing traces** (`references/calibration.md`). The lessons file is rewritten at each run and changes how the next run is led; the traces are appended at each run and change the routing defaults of the skill itself, at a review every few weeks, on the user's decision. A down-sweep asked by that review is the "Next experiment" of the following run.
 
 ## Where the lessons file lives
 
@@ -17,8 +19,9 @@ One file for the skill, **rewritten as a whole** on every run, never appended to
 | Step | Who | Input | Output |
 |---|---|---|---|
 | A · Facts | the orchestrator (you) | your own log of the run | the **scorecard** below: counts, timings, models, what failed, what you changed mid-run. Facts only, no judgement. |
-| B · Judgement | one fresh agent (critic voice, most capable model, high effort), who did **not** write the page | the brief, the scorecard, the delivered page, the previous lessons file | ≤ 5 lessons, one next experiment, verdict on the previous experiment |
+| B · Judgement | one fresh agent (critic voice, route R6 `senior`: one tier above the producers, high effort as the last gate), who did **not** write the page | the brief, the scorecard, the delivered page, the previous lessons file | ≤ 5 lessons, one next experiment, verdict on the previous experiment |
 | C · Merge | the orchestrator | A + B | the lessons file, rewritten in full; 3 lines "what I learned" in the delivery summary |
+| D · Traces | a command (`scripts/trace.py append`) | the board's `graph.json` and the transcripts | one line per task in the traces file; `routing` in the scorecard is its summary for this run |
 
 Step B is the step people skip. Do not skip it: an orchestrator reviewing its own run keeps the same blind spots.
 
@@ -39,6 +42,9 @@ Step B is the step people skip. Do not skip it: an orchestrator reviewing its ow
                  "flagged_wrongly": 2, "rounds": 3}],
   "verification": {"verify_run": "pasted", "differential": {"inputs": 412, "diffs": 3, "approved": 3},
                    "new_gates_in_observe": ["spec-diff script"]},
+  "routing": {"R3": {"tasks": 12, "first_pass": 9, "fixed": 1, "relaunched_brief": 0, "relaunched_execution": 2},
+              "R4": {"tasks": 6, "first_pass": 5, "fixed": 1, "relaunched_brief": 0, "relaunched_execution": 0},
+              "traces": "~/.claude/research-plan-traces.jsonl"},
   "tokens": {"by_model": {"opus": {"all_in": 502363204, "output": 3280662, "turns": 2065},
                           "fable": {"all_in": 62608453, "output": 209208, "turns": 137}},
              "source": "transcripts (session + subagents), cache reads included"},

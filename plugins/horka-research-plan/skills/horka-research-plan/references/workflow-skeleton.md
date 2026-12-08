@@ -58,4 +58,4 @@ return { critic, checks: checks.filter(Boolean) }
 Notes:
 - Pass file paths and schemas through `args`; scripts cannot read the filesystem themselves.
 - Concurrency is capped by the machine (often 2 to 4 agents at once): size waves accordingly and read the journal (`journal.jsonl` in the workflow transcript dir) if a result looks empty.
-- Set `model` and `effort` per `agent()` call following the table in SKILL.md.
+- Set `model` and `effort` per `agent()` call from the node's route (Phase 2 of SKILL.md, `references/model-routing.md`); a relaunch is a new `agent()` call, one effort notch up only when the first execution failed.

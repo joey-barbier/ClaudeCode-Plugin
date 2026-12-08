@@ -143,6 +143,8 @@ claude plugin install horka-skill-eval
 
 **Le bon modèle, le bon effort, au bon moment, à chaque niveau.** Chaque sous-tâche va au palier le moins cher qui suffit (le plus capable juge, l'expert cherche ou code, le généraliste valide et fusionne, le moins cher fait les recherches), et chaque agent transmet la règle à ses propres sous-agents. Deux modes : **recherche**, qui finit en plan d'actions sourcé (une page doc-style, chaque chiffre avec URL et date), et **code**, une migration ou réécriture menée par de nombreux agents (testeurs à l'aveugle avant les implémenteurs, branche d'intégration verte sur une porte, fils de validation séparés).
 
+**Comment le modèle et l'effort sont choisis :** six questions oui/non donnent à chaque tâche une route, un modèle, un effort et une vérification. Le palier expert produit à effort medium, la vérification tient la qualité (une porte, un pair, un relecteur d'un palier au-dessus, ou vous), et seule une exécution ratée est relancée un cran d'effort plus haut. Chaque run ajoute des traces de routage ; toutes les quelques semaines, « calibre le routage » donne par route le taux de réussite au premier coup et les taux de relance, et propose un seul changement de réglage.
+
 Chaque run est un **graphe de tâches sur une page de suivi vivante**, avec le débrief des jetons par tâche et par modèle. **[Voir l'exemple animé](https://raw.githack.com/joey-barbier/ClaudeCode-Plugin/main/plugins/horka-research-plan/examples/task-graph-demo.html)**. La vérification suit la pratique de l'équipe Claude Code : le produit est lancé de bout en bout avant tout push, les migrations sont comparées ancien contre nouveau, les verdicts sont liés à un commit, et après trois tours en échec l'utilisateur tranche.
 
 ```bash
@@ -151,7 +153,7 @@ claude plugin install horka-research-plan
 
 | Composant | Déclencheur | Rôle |
 |---|---|---|
-| `/horka-research-plan:horka-research-plan` | « check complet et un plan », « plan sourcé », « migre X vers Y avec plein d'agents », « lance plein d'agents », « quel modèle pour quelle tâche » | Dimensionne le run (voie courte ou complète), écrit le graphe, lance selon le graphe avec le routage de modèle, fait valider par des tiers, livre la page ou la branche verte, puis une rétrospective réécrit un fichier de leçons relu au run suivant |
+| `/horka-research-plan:horka-research-plan` | « check complet et un plan », « plan sourcé », « migre X vers Y avec plein d'agents », « lance plein d'agents », « quel modèle pour quelle tâche », « calibre le routage » | Dimensionne le run (voie courte ou complète), écrit le graphe, lance selon le graphe avec le routage de modèle, fait valider par des tiers, livre la page ou la branche verte, puis une rétrospective réécrit un fichier de leçons relu au run suivant |
 
 **Trois règles :** aucun chiffre ni comportement de mémoire · aucun agent ne note son propre travail · rien n'est créé ni planifié sans le go de l'utilisateur. Détails : [README du plugin](plugins/horka-research-plan/README.md).
 

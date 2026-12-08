@@ -2,7 +2,9 @@
 
 Every brief ends with the pass-down line of `references/model-routing.md`, whatever the role:
 
-> You may launch sub-agents. Choose their tier with `references/model-routing.md` (absolute path: <path>): judgement → your tier at most, mechanical with a check → generalist, lookup whose conclusion is all you keep → cheapest (`Explore`). Never a tier above yours: report back instead. Put this same line in every brief you write.
+> You may launch sub-agents. Choose their tier and effort with `references/model-routing.md` (absolute path: <path>): lookup whose conclusion is all you keep → cheapest (`Explore`), low; mechanical with a check → generalist, medium; judgement → your tier at most, medium. Never a tier above yours and never a higher effort because a result disappointed you: report back instead. Put this same line in every brief you write.
+
+A relaunch brief (a node with `retry_of`) carries the first brief, the remarks that caused the relaunch, and one line saying what changed: the brief (`why=brief`) or the effort (`why=execution`).
 
 Every brief starts with the common brief (context, constraints, forbidden content, output schema) and the sentence:
 
