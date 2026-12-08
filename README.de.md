@@ -143,6 +143,8 @@ claude plugin install horka-skill-eval
 
 **Das richtige Modell, der richtige Aufwand, im richtigen Moment, auf jeder Ebene.** Jede Teilaufgabe geht an die günstigste Stufe, die sie schafft (die stärkste urteilt, die Expertenstufe recherchiert oder programmiert, die Generalistenstufe validiert und führt zusammen, die günstigste sucht nach), und jeder Agent gibt die Regel an seine eigenen Sub-Agenten weiter. Zwei Modi: **Recherche**, die in einem belegten Aktionsplan endet (eine Doc-Style-Seite, jede Zahl mit URL und Datum), und **Code**, eine Migration oder Neuschreibung mit vielen Agenten (blinde Tester vor Implementierern, grüner Integrations-Branch an einem Gate, getrennte Validierungs-Threads).
 
+**Wie Modell und Aufwand gewählt werden:** Sechs Ja/Nein-Fragen geben jeder Aufgabe eine Route, ein Modell, einen Aufwand und eine Prüfung. Die Experten-Stufe produziert mit mittlerem Aufwand, die Prüfung sichert die Qualität (ein Gate, ein Peer, ein Reviewer eine Stufe höher oder Sie), und nur eine misslungene Ausführung wird eine Aufwandsstufe höher neu gestartet. Jeder Lauf schreibt Routing-Traces; alle paar Wochen liefert "calibre le routage" pro Route die Erfolgsquote im ersten Durchgang und die Neustartquoten und schlägt genau eine Änderung der Voreinstellung vor.
+
 Jeder Lauf ist ein **Aufgabengraph auf einem Live-Board** mit Token-Auswertung pro Aufgabe und Modell. **[Animiertes Beispiel-Board ansehen](https://raw.githack.com/joey-barbier/ClaudeCode-Plugin/main/plugins/horka-research-plan/examples/task-graph-demo.html)**. Die Verifikation folgt der Praxis des Claude-Code-Teams: das Produkt läuft vor jedem Push end-to-end, Migrationen werden alt gegen neu verglichen, Urteile sind an einen Commit gebunden, und nach drei roten Runden entscheidet der Nutzer.
 
 ```bash
@@ -151,7 +153,7 @@ claude plugin install horka-research-plan
 
 | Komponente | Auslöser | Funktion |
 |---|---|---|
-| `/horka-research-plan:horka-research-plan` | "full check and a plan", "belegter Plan", "migriere X nach Y mit vielen Agenten", "welches Modell für welche Aufgabe" | Bemisst den Lauf (kurze oder volle Spur), schreibt den Aufgabengraphen, startet nach dem Graphen mit Modell-Routing, lässt durch Dritte validieren, liefert die Seite oder den grünen Branch, danach schreibt eine Retrospektive eine Lessons-Datei neu, die der nächste Lauf zuerst liest |
+| `/horka-research-plan:horka-research-plan` | "full check and a plan", "belegter Plan", "migriere X nach Y mit vielen Agenten", "welches Modell für welche Aufgabe", "calibre le routage" | Bemisst den Lauf (kurze oder volle Spur), schreibt den Aufgabengraphen, startet nach dem Graphen mit Modell-Routing, lässt durch Dritte validieren, liefert die Seite oder den grünen Branch, danach schreibt eine Retrospektive eine Lessons-Datei neu, die der nächste Lauf zuerst liest |
 
 **Drei Regeln:** keine Zahl und kein Verhalten aus dem Gedächtnis · kein Agent bewertet seine eigene Arbeit · nichts wird ohne Go des Nutzers erstellt oder geplant. Details: [Plugin-README](plugins/horka-research-plan/README.md).
 

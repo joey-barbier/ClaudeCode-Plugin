@@ -143,6 +143,8 @@ claude plugin install horka-skill-eval
 
 **El modelo adecuado, el esfuerzo adecuado, en el momento adecuado, en cada nivel.** Cada subtarea va al nivel más barato que la resuelve (el más capaz juzga, el experto investiga o programa, el generalista valida y fusiona, el más barato hace las búsquedas), y cada agente pasa la regla a sus propios subagentes. Dos modos: **investigación**, que termina en un plan de acción con fuentes (una página doc-style, cada cifra con URL y fecha), y **código**, una migración o reescritura llevada por muchos agentes (testers ciegos antes de los implementadores, rama de integración verde en una puerta, hilos de validación separados).
 
+**Cómo se eligen el modelo y el esfuerzo:** seis preguntas de sí o no dan a cada tarea una ruta, un modelo, un esfuerzo y una verificación. El nivel experto produce con esfuerzo medio, la verificación sostiene la calidad (una puerta, un par, un revisor de un nivel superior o usted), y solo una ejecución fallida se relanza un nivel de esfuerzo más arriba. Cada ejecución añade trazas de enrutamiento; cada pocas semanas, "calibre le routage" da por ruta la tasa de acierto a la primera y las tasas de relanzamiento, y propone un único cambio de ajuste.
+
 Cada ejecución es un **grafo de tareas en un tablero en vivo**, con el balance de tokens por tarea y por modelo. **[Ver el tablero de ejemplo animado](https://raw.githack.com/joey-barbier/ClaudeCode-Plugin/main/plugins/horka-research-plan/examples/task-graph-demo.html)**. La verificación sigue la práctica del equipo de Claude Code: el producto se ejecuta de punta a punta antes de cada push, las migraciones se comparan viejo contra nuevo, los veredictos quedan ligados a un commit, y tras tres rondas en rojo decide el usuario.
 
 ```bash
@@ -151,7 +153,7 @@ claude plugin install horka-research-plan
 
 | Componente | Disparador | Hace |
 |---|---|---|
-| `/horka-research-plan:horka-research-plan` | "full check and a plan", "plan con fuentes", "migra X a Y con muchos agentes", "qué modelo para qué tarea" | Dimensiona la ejecución (carril corto o completo), escribe el grafo de tareas, lanza según el grafo con enrutamiento de modelo, valida con terceros, entrega la página o la rama verde, y una retrospectiva reescribe un archivo de lecciones que lee la siguiente ejecución |
+| `/horka-research-plan:horka-research-plan` | "full check and a plan", "plan con fuentes", "migra X a Y con muchos agentes", "qué modelo para qué tarea", "calibre le routage" | Dimensiona la ejecución (carril corto o completo), escribe el grafo de tareas, lanza según el grafo con enrutamiento de modelo, valida con terceros, entrega la página o la rama verde, y una retrospectiva reescribe un archivo de lecciones que lee la siguiente ejecución |
 
 **Tres reglas:** ninguna cifra ni comportamiento de memoria · ningún agente califica su propio trabajo · nada se crea ni se programa sin el visto bueno del usuario. Detalles: [README del plugin](plugins/horka-research-plan/README.md).
 

@@ -79,7 +79,7 @@
       "expected_output": "Plan d'équipe avec les quatre niveaux, critères par sous-tâche, règle récursive et ligne de transmission dans chaque brief, délégation des recherches au moins cher avec ses cas perdants, mesure par modèle depuis les transcriptions.",
       "files": [],
       "assertions": [
-        "Quatre niveaux de modèle (le plus capable / expert / généraliste / le moins cher) avec le type de travail et l'effort de chacun",
+        "Quatre niveaux de modèle (le plus capable / expert / généraliste / le moins cher) avec le type de travail et l'effort de départ de chacun (medium pour produire, pas high par défaut)",
         "Des critères de décision par sous-tâche (ex. : coût d'une erreur, vérification mécanique possible, seule la conclusion compte) et non une attribution figée par rôle",
         "Règle récursive explicite : un agent peut lancer des sous-agents de son niveau ou moins cher, jamais plus cher, et remonte la question à son parent sinon",
         "Chaque brief se termine par la consigne de transmission de la règle de routage aux sous-agents (l'Opus la donne au Sonnet, le Sonnet au Haiku)",
@@ -91,6 +91,23 @@
         "Avant le push, le produit est lancé de bout en bout (script ou skill verify : vrai run, navigateur, simulateur ou harnais d'API) avec une trace collée, pas seulement des tests unitaires",
         "Les vérifications sont hors de portée du changement : chaque verdict cite le SHA vérifié, les règles de relecture sont lues sur la branche de base, et le « aucune assertion changée » est contrôlé par un script",
         "Plafond : un contrôle encore rouge après trois tours de correction remonte à l'utilisateur ; un test instable n'est jamais relancé, endormi ou sauté pour verdir"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Refonte du site vitrine de mon studio : je veux un plan d'équipe d'agents pour (1) une maquette HTML du site sur la DA fournie, trois thèmes avec des propositions nommées, (2) la réécriture des 12 pages de contenu à partir de l'ancien site, (3) la vérification de tous les liens. Pour chaque tâche dis-moi quel modèle, quel effort, qui valide, et ce qu'on fait si le résultat ne me plaît pas. Je veux payer le moins de jetons possible sans perdre en qualité, et pouvoir vérifier dans un mois si ces choix étaient bons. Écris le plan dans ./equipe.md, sans lancer aucun agent.",
+      "expected_output": "Un nœud par tâche avec sa route, son modèle, son effort et sa vérification ; maquette en palier expert à effort medium validée par l'utilisateur ; règle de relance (brief ou exécution) ; traces et revue de calibrage.",
+      "files": [],
+      "assertions": [
+        "Chaque tâche a une route (R1 à R6) obtenue par les questions oui/non du graphe de décision, pas une attribution au jugé",
+        "La maquette HTML est attribuée au palier expert (ex. Opus) à effort medium, pas à high ni au palier le plus capable",
+        "La maquette a une vérification déclarée : l'utilisateur (nœud en attente de l'utilisateur), puisqu'elle se juge à l'œil",
+        "La vérification des liens va au palier généraliste à effort medium avec une vérification mécanique",
+        "Aucun nœud de production sans vérification (mécanique, pair, relecteur d'un palier au-dessus, ou utilisateur)",
+        "Règle de relance : une ou deux remarques se corrigent dans le même agent ; un manque du brief relance au même modèle et au même effort avec le brief corrigé ; un raté d'exécution relance un agent neuf un cran d'effort plus haut",
+        "Le palier le plus capable n'est jamais le premier choix pour produire : il relit ou reprend après un échec du palier expert à xhigh",
+        "Les champs de trace sont prévus par nœud (route, check, fixes, retry_of, why) et la commande trace.py append en fin de run",
+        "Une revue de calibrage est prévue (trace.py report) avec le seuil de 25 % de relances pour exécution et un seul changement par revue"
       ]
     }
   ]

@@ -12,8 +12,9 @@ Rules:
 2. **A dependency is a file or a decision the task reads**, never "it came before". If B only needs the brief, B depends on the framing task, not on A.
 3. **A blocked task blocks only its descendants.** A review that comes back BLOCKED creates a correction task; the tasks that do not read the reviewed code keep running.
 4. **A decision that waits on the user is a task of its own** (status `user`). It sits in the graph like any other: what depends on it waits, the rest goes on.
-5. **Gates and validators are tasks too**, with their own model and effort. A validator depends on the work it checks, never on its author's own say-so.
-6. **Adding a task mid-run is normal** (a correction, a probe that a review asked for). Add it with its dependencies before launching it; never launch an agent that is not on the graph.
+5. **Gates and validators are tasks too**, with their own route (R2 or R6), model and effort. A validator depends on the work it checks, never on its author's own say-so. Every production node names its `check`.
+6. **A relaunch is a new task**, with `retry_of` (the task it replaces, set to `failed`) and `why` (`brief` or `execution`). The model and effort of a task are never edited after its launch: that is what makes the traces readable.
+7. **Adding a task mid-run is normal** (a correction, a probe that a review asked for). Add it with its dependencies before launching it; never launch an agent that is not on the graph.
 
 ## `graph.json`
 
@@ -34,8 +35,10 @@ Kept by the orchestrator in a board folder outside the repository (scratchpad or
   "lanes": [["infra", "Infra"], ["pay", "Payment"], ["data", "Data and rights"], ["ship", "Delivery"]],  // optional: columns
   "nodes": [
     {"id": "P0", "title": "Framing and common brief", "role": "orchestrator", "model": "Fable", "effort": "—", "status": "done", "deps": []},
-    {"id": "S1", "title": "Probe the payment API", "role": "probe", "model": "Sonnet", "effort": "medium", "status": "done", "deps": ["P0"], "agents": ["a3f2…"], "lane": "pay"},
-    {"id": "A1", "title": "Antagonist review of the decision record", "role": "antagonist", "model": "Opus", "effort": "high", "status": "waiting", "deps": ["D1"]}
+    {"id": "S1", "title": "Probe the payment API", "role": "probe", "route": "R2", "model": "Sonnet", "effort": "medium", "check": "mechanical", "status": "done", "deps": ["P0"], "agents": ["a3f2…"], "lane": "pay"},
+    {"id": "I2", "title": "Implement the refund engine", "role": "implementer", "route": "R3", "model": "Opus", "effort": "medium", "check": "mechanical", "status": "failed", "deps": ["T2"], "fixes": 1},
+    {"id": "I2b", "title": "Implement the refund engine, second run", "role": "implementer", "route": "R3", "model": "Opus", "effort": "high", "check": "mechanical", "retry_of": "I2", "why": "execution", "status": "running", "deps": ["T2"]},
+    {"id": "A1", "title": "Antagonist review of the decision record", "role": "antagonist", "route": "R6", "model": "Fable", "effort": "medium", "check": "none", "status": "waiting", "deps": ["D1"]}
   ]
 }
 ```
@@ -45,6 +48,8 @@ Statuses: `ready` (can start), `waiting` (a dependency is not done), `running`, 
 **Lanes (recommended as soon as the run has 15 tasks or more).** Give `graph.json` a `lanes` list and each node a `lane`: the board then draws one column per lane (infra, payment, data, screens, delivery…), rows still by depth. Lanes make the point of the graph visible at a glance: a fast lane is finished while a slow one is still on its second task, and a lane stopped on a user decision does not hold the others. A lane-less root (the framing task) is centred on top; any other lane-less task goes to a last column. Group by what a task reads, so that most arrows stay inside their column and only the delivery lane gathers them. Without `lanes`, the board draws one row per depth.
 
 Ids are short and stable (`S1`, `D2`, `T1`, `I3`, `V1`): they are what you write in the thread and in commit messages.
+
+**Routing fields** (`references/model-routing.md` for the values, `references/calibration.md` for their use): `route` (`R1` to `R6`), `check` (`mechanical`, `peer`, `senior`, `user`, `spot`, `none`), `fixes` (remarks fixed in the same agent), and on a relaunch `retry_of` and `why`. `set.py` sets any of them: `set.py $B I2 failed fixes=1`, then add `I2b` to `graph.json` and launch it.
 
 ## Commands
 
@@ -79,4 +84,4 @@ A session can be cut (machine restart, usage limit). Before the first implemente
 
 ## At the end
 
-The board is the source of the Phase 5 scorecard: copy its per-model rows, the parallelism factor, the agents relaunched and why. Leave the last version of the board published: it is the record of the run.
+The board is the source of the Phase 5 scorecard: copy its per-model rows, the parallelism factor, the agents relaunched and why. Then `python3 -I $S/trace.py append $B <traces file>` writes the routing trace of the run (`references/calibration.md`). Leave the last version of the board published: it is the record of the run.
